@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ashes of Oakhaven: The Hollow Crown — Presentasi Kelompok 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #0b090e;
+      --bg-panel: rgba(24, 19, 30, 0.82);
+      --border-gold: rgba(240, 192, 64, 0.35);
+      --gold: #f5c542;
+      --gold-soft: #fde08d;
+      --crimson: #d94136;
+      --crimson-glow: rgba(217, 65, 54, 0.35);
+      --text-main: #f3eff7;
+      --text-muted: #b7aec4;
+      --code-bg: rgba(10, 8, 14, 0.9);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-obsidian);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+
+    /* Ambient dark fantasy backdrop + ash canvas */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 82%, rgba(217, 65, 54, 0.22), transparent 45%),
+        radial-gradient(circle at 82% 20%, rgba(245, 197, 66, 0.14), transparent 40%),
+        linear-gradient(135deg, #09070c 0%, #140f1a 50%, #0d090f 100%);
+    }
+
+    #ashCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Top Progress Bar */
+    .progress-bar-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 100;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--crimson), var(--gold));
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 12px var(--gold);
+    }
+
+    /* Top Header HUD */
+    .hud-top {
+      position: fixed;
+      top: 16px;
+      left: 32px;
+      right: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 90;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Cinzel', serif;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 10px var(--crimson);
+    }
+
+    /* Horizontal Slide Track */
+    .viewport {
+      position: relative;
+      z-index: 10;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .slide {
+      flex: 0 0 100vw;
+      width: 100vw;
+      height: 100vh;
+      padding: 72px 64px 86px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+
+    .slide-inner {
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+      opacity: 0.25;
+      transform: translateX(48px) scale(0.98);
+      transition: opacity 0.65s ease, transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.active .slide-inner {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+
+    /* Typography */
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+      background: rgba(245, 197, 66, 0.08);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2.4rem, 4.8vw, 4.2rem);
+      line-height: 1.08;
+      background: linear-gradient(180deg, #fff5d6 0%, var(--gold) 70%, #b8821d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 10px 35px rgba(245, 197, 66, 0.15);
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.7rem, 2.8vw, 2.5rem);
+      color: var(--gold-soft);
+      margin-bottom: 18px;
+      line-height: 1.2;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 780px;
+      line-height: 1.6;
+      margin-bottom: 26px;
+    }
+
+    /* Layout Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-top: 2px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 20px 22px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+    }
+
+    .card.crimson {
+      border-top-color: var(--crimson);
+      background: linear-gradient(180deg, rgba(217, 65, 54, 0.12), var(--bg-panel));
+    }
+
+    .card p, .card li {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .card ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card strong { color: var(--text-main); }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-panel);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    th {
+      background: rgba(245, 197, 66, 0.12);
+      color: var(--gold-soft);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Code / Formula Block */
+    .formula-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--gold-soft);
+      margin: 8px 0 10px;
+      overflow-x: auto;
+    }
+
+    /* Badges & Team Chips */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .member-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .member-nim {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--gold);
+      background: rgba(245, 197, 66, 0.1);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .tag {
+      font-size: 0.78rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+    }
+    .tag.gold {
+      border-color: var(--border-gold);
+      color: var(--gold-soft);
+      background: rgba(245, 197, 66, 0.1);
+    }
+
+    .cta-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+      padding: 14px 24px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), #d99b26);
+      color: #140f18;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.98rem;
+      box-shadow: 0 10px 30px rgba(245, 197, 66, 0.28);
+      transition: transform 0.2s ease;
+    }
+    .cta-link:hover { transform: translateY(-2px); }
+
+    /* Bottom Navigation Controls */
+    .hud-bottom {
+      position: fixed;
+      bottom: 18px;
+      left: 32px;
+      right: 32px;
+      z-index: 95;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .scroll-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: all 0.35s ease;
+      border: none;
+    }
+    .dot.active {
+      width: 28px;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-ctrl {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .btn-ctrl:hover {
+      background: rgba(245, 197, 66, 0.18);
+      border-color: var(--gold);
+      color: var(--gold-soft);
+    }
+    .slide-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      color: var(--gold);
+      min-width: 56px;
+      text-align: center;
+    }
+
+    /* Timeline Steps */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .step-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 14px 12px;
+      position: relative;
+    }
+    .step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .step-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+    .step-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 980px) {
+      .slide { padding: 64px 24px 76px; overflow-y: auto; }
+      .grid-2, .grid-3, .grid-5, .team-grid, .timeline { grid-template-columns: 1fr; }
+      .scroll-hint { display: none; }
+    }
+
+    /* Print to PDF (1 Slide = 1 Landscape Page) */
+    @media print {
+      @page { size: landscape; margin: 0; }
+      html, body, .viewport { overflow: visible !important; height: auto !important; }
+      .hud-top, .hud-bottom, .progress-bar-wrap, #ashCanvas { display: none !important; }
+      .track { display: block !important; transform: none !important; }
+      .slide {
+        width: 100vw !important;
+        height: 100vh !important;
+        page-break-after: always;
+        break-after: page;
+        background: #0b090e !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .slide-inner { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  <canvas id="ashCanvas"></canvas>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <header class="hud-top">
+    <div class="hud-brand">
+      <span class="hud-dot"></span>
+      <span>Ashes of Oakhaven: The Hollow Crown</span>
+    </div>
+    <div>TIF61410 • Aplikasi Perancangan Program Game • Kelompok 1</div>
+  </header>
+
+  <main class="viewport" id="viewport">
+    <div class="track" id="track">
+
+      <!-- SLIDE 1: COVER -->
+      <section class="slide active">
+        <div class="slide-inner">
+          <span class="eyebrow">Project Akhir • IBI Kwik Kian Gie • Semester Gasal 2026/2027</span>
+          <h1>Ashes of Oakhaven</h1>
+          <h2 style="font-size: 1.55rem; color: #f3eff7; font-family: 'Inter', sans-serif; font-weight: 400; margin-bottom: 14px;">
+            The Hollow Crown — <span style="color: var(--gold); font-weight: 700;">2D Top-Down Action RPG</span> (Pure Web + PHP 7.2 Edition)
+          </h2>
+          <p class="subtitle">
+            "Seorang penyintas dari desa yang hancur memulai perjalanan berdarah untuk membalas dendam kepada Sang Penguasa Abu, di mana setiap ayunan pedangnya akan membawanya pada kutukan abadi atau penebusan jiwa."
+          </p>
+
+          <div class="team-grid">
+            <div class="member-chip"><span>1. Eyga Dwi Septiano</span><span class="member-nim">51240139</span></div>
+            <div class="member-chip"><span>2. Immanuel Valentino</span><span class="member-nim">58240170</span></div>
+            <div class="member-chip"><span>3. Claudya Christania T.</span><span class="member-nim">59240047</span></div>
+            <div class="member-chip"><span>4. Radja Arjuna R. Pua</span><span class="member-nim">57230177</span></div>
+            <div class="member-chip"><span>5. Muhammad Farrel Haidar</span><span class="member-nim">54240178</span></div>
+            <div class="member-chip"><span>6. Dylan Alexander Bremen</span><span class="member-nim">53230256</span></div>
+          </div>
+
+          <div class="tag-row" style="margin-top: 22px;">
+            <span class="tag gold">Live Portal: teknotama.com/games/play/ashes-of-oakhaven</span>
+            <span class="tag">Dosen Pengampu: Pak Bram Bravo</span>
+            <span class="tag">Prodi S1 Teknik Informatika</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: LATAR BELAKANG & KONSEP -->
+      <section class="slide">
+        <div class="slide-inner">
+          <span class="eyebrow">01 • Konsep Game & Target Audiens</span>
+          <h2>Mengapa Ashes of Oakhaven?</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Latar Belakang & Solusi</h3>
+              <ul>
+                <li><strong>Instant-Play Web Game:</strong> Pemain modern menginginkan game aksi yang langsung dapat dimainkan di browser tanpa instalasi berat.</li>
+                <li><strong>Kedalaman Mekanik + Narasi:</strong> Menggabungkan kontrol <em>fast-paced</em> Action RPG, manajemen Stamina, elemen <em>Bullet Hell</em>, dan narasi <em>Dark Fantasy</em>.</li>
+                <li><strong>Integrasi Portal Publik:</strong> Dideploy langsung pada ekosistem <strong>Tekno Game</strong> (`teknotama.com/games/`) dengan dukungan Desktop & Mobile.</li>
+              </ul>
+            </div>
+            <div class="card crimson">
+              <h3>Identitas & Target Pemain</h3>
+              <ul>
+                <li><strong>Genre:</strong> 2D Top-Down Action RPG (Roguelite & Bullet Hell Elements).</li>
+                <li><strong>Tema:</strong> <em>Dark Fantasy</em>, Balas Dendam, & Penebusan (<em>Redemption</em>).</li>
+                <li><strong>Usia Target:</strong> 13–25 tahun (Pelajar, Mahasiswa, Gamer Muda).</li>
+                <li><strong>Tipe Pemain:</strong> Casual hingga Intermediate Gamer yang menyukai tantangan bos, variasi senjata/sihir, dan <em>replayability</em> tinggi.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: ALUR CERITA & DUAL ENDING -->
+      <section class="slide">
+        <div class="slide-inner">
+          <span class="eyebrow">02 • Desain Naratif</span>
+          <h2>Alur Cerita: Dari Reruntuhan Menuju Takhta</h2>
+          <div class="timeline">
+            <div class="step-box">
+              <div class="step-num">PROLOG</div>
+              <div class="step-title">Hujan Abu</div>
+              <div class="step-desc">Desa Oakhaven dibakar pasukan Karak. Ethan bangkit dengan syal adiknya.</div>
+            </div>
+            <div class="step-box">
+              <div class="step-num">BAB 1</div>
+              <div class="step-title">Suaka Hub</div>
+              <div class="step-desc">Tiba di Oakhaven Hub; mengenal Api Unggun, Vektor, Aell, dan Gael.</div>
+            </div>
+            <div class="step-box">
+              <div class="step-num">BAB 2</div>
+              <div class="step-title">Gargantua</div>
+              <div class="step-desc">Konfrontasi awal di Rawa Kematian; pedang patah, diselamatkan Aell.</div>
+            </div>
+            <div class="step-box">
+              <div class="step-num">BAB 3–4</div>
+              <div class="step-title">4 Bioma</div>
+              <div class="step-desc">Looping upgrade, memadamkan 4 Suar Kematian dengan menumpas 4 Jenderal.</div>
+            </div>
+            <div class="step-box">
+              <div class="step-num">BAB 5–6</div>
+              <div class="step-title">Ruang Takhta</div>
+              <div class="step-desc">Menembus Persimpangan Karat menuju pertarungan 2 fase Final Boss.</div>
+            </div>
+            <div class="step-box" style="border-color: var(--gold);">
+              <div class="step-num">EPILOG</div>
+              <div class="step-title">Akar Nasib</div>
+              <div class="step-desc">Menentukan akhir kutukan Oakhaven: Penebusan atau Raja Iblis Baru.</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 20px;">
+            <div class="card">
+              <h3>Good Ending — Bilah Penebusan</h3>
+              <p>Dengan dukungan sekutu Hub, Ethan menolak godaan dendam dan membelah <strong>The Hollow Crown</strong>. Badai abu mereda dan matahari pagi kembali menyinari Oakhaven.</p>
+            </div>
+            <div class="card crimson">
+              <h3>Bad Ending — Takhta Penguasa Baru</h3>
+              <p>Ethan menerima kekuatan Mahkota Kutukan dari jasad Sang Penguasa Abu, menjadi inang Raja Iblis baru yang meneruskan siklus kehancuran abadi.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: HUB & KARAKTER -->
+      <section class="slide">
+        <div class="slide-inner">
+          <span class="eyebrow">03 • Oakhaven Hub & Karakter</span>
+          <h2>Zona Aman (Safe Zone) & Interaksi NPC</h2>
+          <div class="grid-3">
+            <div class="card">
+              <h3>Ethan (Protagonis)</h3>
+              <p>Penyintas Oakhaven dengan sistem progresi Level 1–70 (HP, Stamina, ATK, DEF, SKL). Memanfaatkan <strong>Api Unggun</strong> di pusat Hub untuk memulihkan diri dan menyimpan progres ke server PHP.</p>
+            </div>
+            <div class="card">
+              <h3>Vektor (Guildmaster)</h3>
+              <p>Mengelola markas penyintas, menerima material sisa monster (<em>Ash</em>), dan mengonversinya menjadi pelatihan <strong>Skill tempur</strong> serta penguatan atribut karakter.</p>
+            </div>
+            <div class="card">
+              <h3>Aell (Map Reader)</h3>
+              <p>Kartografer penyelamat Ethan. Menyediakan dan memperluas <strong>peta wilayah dinamis</strong> seiring naiknya level serta jumlah Jenderal Karak yang berhasil ditumbangkan.</p>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top: 18px;">
+            <div class="card">
+              <h3>Gael (Former Adventurer & Shop)</h3>
+              <p>Menyediakan persenjataan (<em>Axe, Hammer, Katana, Magic Weapon</em>), 5 Buku Sihir Elemen, 3 Orb, 5 jenis Potion, dan <em>Attack Upgrade</em> sesuai tingkat stage.</p>
+            </div>
+            <div class="card">
+              <h3>NPC Pendukung Hub (Rusty Anchor)</h3>
+              <p>Dilengkapi karakter pendukung seperti <strong>Elara</strong>, <strong>Brog</strong>, <strong>Guard</strong>, serta warga penyintas dengan sistem dialog ber-portrait untuk memperkaya imersi dunia.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: MEKANIKA & KONTROL -->
+      <section class="slide">
+        <div class="slide-inner">
+          <span class="eyebrow">04 • Mekanika Utama & Skema Kontrol</span>
+          <h2>Sistem Combat Responsif & Manajemen Stamina</h2>
+          <div class="grid-2">
+            <div>
+              <table>
+                <thead>
+                  <tr><th>Aksi</th><th>Input</th><th>Fungsi Utama</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Gerak 8 Arah</strong></td><td>W / A / S / D</td><td>Navigasi top-down bebas</td></tr>
+                  <tr><td><strong>Aiming</strong></td><td>Kursor Mouse</td><td>Arah tebasan & skill</td></tr>
+                  <tr><td><strong>Light Attack</strong></td><td>Klik Kiri</td><td>Serangan cepat (-15 STA)</td></tr>
+                  <tr><td><strong>Heavy / Skill</strong></td><td>Klik Kanan</td><td>Damage area / skill (-30 STA)</td></tr>
+                  <tr><td><strong>Dodge / Roll</strong></td><td>Space / L-Shift</td><td>i-frame & Perfect Dodge (-25 STA)</td></tr>
+                  <tr><td><strong>Interaksi / HUD</strong></td><td>E / H / F11</td><td>NPC/Shop, Panduan, Fullscreen</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <h3>Aturan Kunci Gameplay</h3>
+              <ul>
+                <li><strong>Perfect Dodge:</strong> Menghindar 0,2 detik sebelum serangan musuh memicu <em>slow-motion</em> 1,5 detik, memulihkan +15 STA, dan <strong>Critical 150%</strong> pada serangan berikutnya.</li>
+                <li><strong>Status Fatigue:</strong> Menyerang saat STA < 10 memicu animasi kelelahan & penalti +20% <em>damage</em> diterima.</li>
+                <li><strong>Bullet Hell & Cover:</strong> Tanpa lompat; pemain memanfaatkan pilar/batu sebagai pelindung proyektil.</li>
+                <li><strong>Mobile Ready:</strong> Didukung kontrol sentuh virtual melalui modul <code>js/mobile.js</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: 5 STAGE, BOSS & HAZARD -->
+      <section class="slide">
+        <div class="slide-inner">
+          <span class="eyebrow">05 • Level Design & Progresi Bioma</span>
+          <h2>5 Bioma Utama, Boss & Environmental Hazards</h2>
+          <div class="grid-5">
+            <div class="card">
+              <div class="step-num">STAGE 1 • LV 1–10</div>
+              <h3>Rawa Kematian</h3>
+              <p><strong>Boss:</strong> Gargantua<br/><strong>Hazard:</strong> Lumpur pekat (-30% Speed, 2x Sprint STA) & jebakan hisap.<br/><strong>Mult:</strong> 1.0x / 1.0x / 1.0x</p>
+            </div>
+            <div class="card">
+              <div class="step-num">STAGE 2 • LV 11–25</div>
+              <h3>Hutan Spora</h3>
+              <p><strong>Boss:</strong> Vespa / Mycelia<br/><strong>Hazard:</strong> Spora peledak AoE & kabut racun (DoT, +15% DMG taken).<br/><strong>Mult:</strong> 1.4x / 1.5x / 1.2x</p>
+            </div>
+            <div class="card">
+              <div class="step-num">STAGE 3 • LV 26–40</div>
+              <h3>Tungku Gehenna</h3>
+              <p><strong>Boss:</strong> Ignis Executioner<br/><strong>Hazard:</strong> Conveyor belt pendorong & parit lahar panas.<br/><strong>Mult:</strong> 2.0x / 2.2x / 1.5x</p>
+            </div>
+            <div class="card">
+              <div class="step-num">STAGE 4 • LV 41–55</div>
+              <h3>Salju Hitam</h3>
+              <p><strong>Boss:</strong> Valerius<br/><strong>Hazard:</strong> Lantai es licin (inersia gerak tinggi) & hujan proyektil es.<br/><strong>Mult:</strong> 2.8x / 3.0x / 2.0x</p>
+            </div>
+            <div class="card crimson">
+              <div class="step-num">STAGE 5 • LV 56–70</div>
+              <h3>Takhta Obsidian</h3>
+              <p><strong>Boss:</strong> Demon King & The Hollow Crown (2 Fase)<br/><strong>Hazard:</strong> Adu mekanik murni dodge & parry.<br/><strong>Mult:</strong> 4.0x / 4.5x / 2.5x</p>
+            </div>
+          </div>
+          <div class="tag-row" style="margin-top: 16px;">
+            <span class="tag gold">+ 1 Zona Aman: map1safeworld (Oakhaven Hub)</span>
+            <span class="tag">+ 2 Area Dungeon Farming: dungeon1 & dungeon2 (Tiled JSON + PNG)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: FORMULA SISTEM -->
+      <section class="slide">
+        <div class="slide-inner">
+          <span class="eyebrow">06 • Rekayasa Matematis Gameplay</span>
+          <h2>Formula Combat, Stamina & Weighted RNG</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>1. Kalkulasi Damage (Output & Input)</h3>
+              <div class="formula-box">TotalDamage = ((BaseATK + WeaponATK) / ((EnemyDEF * 0.5) + 10)) * Mod</div>
+              <p><strong>Mod:</strong> 1.0 (Normal) atau <strong>1.5</strong> (Critical setelah Perfect Dodge).</p>
+              <div class="formula-box">DamageTaken = (EnemyATK / ((PlayerDEF * 0.5) + 10)) * HazardPen * FatiguePen</div>
+              <p><strong>FatiguePen:</strong> 1.2 (STA < 10) • <strong>HazardPen:</strong> 1.15 (Debuff racun/lingkungan).</p>
+            </div>
+            <div class="card">
+              <h3>2. Stamina Delta-Time & Drop Rate</h3>
+              <div class="formula-box">STA_now = min(STA_max, STA_prev + (15 * delta_t))</div>
+              <p>Regenerasi 15 STA/detik setelah jeda pemulihan 1,2 detik. Konsumsi: Light -15, Heavy -30, Roll -25.</p>
+              <div class="formula-box">P(Drop) = BaseRate * MonsterTierMultiplier</div>
+              <div class="tag-row">
+                <span class="tag">Common 70%</span>
+                <span class="tag">Uncommon 20%</span>
+                <span class="tag">Rare 8%</span>
+                <span class="tag gold">Epic/Boss 2% (100% Boss)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: ARSITEKTUR TEKNIS -->
+      <section class="slide">
+        <div class="slide-inner">
+          <span class="eyebrow">07 • Arsitektur Teknis & MDLC</span>
+          <h2>Evolusi Stack: Pure Web + PHP 7.2 Edition</h2>
+          <div class="grid-3">
+            <div class="card">
+              <h3>Frontend Modular (13 File JS)</h3>
+              <ul>
+                <li><strong>Core:</strong> <code>main.js</code>, <code>config.js</code>, <code>scenes.js</code></li>
+                <li><strong>Gameplay:</strong> <code>entities.js</code>, <code>combat.js</code>, <code>quest.js</code></li>
+                <li><strong>Ekonomi:</strong> <code>inventory.js</code>, <code>shop.js</code></li>
+                <li><strong>UX & Media:</strong> <code>ui.js</code>, <code>mobile.js</code>, <code>assets.js</code>, <code>audio.js</code>, <code>storage.js</code></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Backend & Deployment</h3>
+              <ul>
+                <li><strong>PHP 7.2 REST API:</strong> <code>save.php</code>, <code>load.php</code>, <code>health.php</code>, <code>common.php</code></li>
+                <li><strong>Keamanan & Routing:</strong> Proteksi direktori via <code>.htaccess</code></li>
+                <li><strong>DevOps Ready:</strong> <code>Dockerfile</code> & <code>render.yaml</code></li>
+                <li><strong>Produksi:</strong> Live di Portal Tekno Game</li>
+              </ul>
+            </div>
+            <div class="card crimson">
+              <h3>Alasan Migrasi dari Pygame</h3>
+              <p>GDD Tahap 1 dirancang memakai Python/Pygame, lalu di-porting ke <strong>HTML5 Canvas + JS + PHP</strong> agar:</p>
+              <ul style="margin-top: 8px;">
+                <li>Berjalan langsung di browser tanpa instalasi</li>
+                <li>Kompatibel penuh dengan portal <code>teknotama.com/games/</code></li>
+                <li>Mendukung perangkat mobile & layar penuh</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: ASET, SQL & TESTING -->
+      <section class="slide">
+        <div class="slide-inner">
+          <span class="eyebrow">08 • Aset Multimedia, Basis Data & QA</span>
+          <h2>Inventaris Aset, Skema SQL & Pengujian</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Inventaris Aset Game</h3>
+              <ul>
+                <li><strong>8 Peta Tiled:</strong> <code>map1safeworld</code>, 2 Dungeon, & 5 Stage Bioma (JSON + PNG).</li>
+                <li><strong>30 File Audio:</strong> 6 BGM atmosferik (Lobby, Village, Dungeon, Boss, Throne) + 24 SFX tempur & UI.</li>
+                <li><strong>Sprite 4 Arah:</strong> Player, 6 Boss (Walk & Attack), Monster Melee/Ranged/Slime, 8 NPC + 5 Portrait.</li>
+                <li><strong>18 Item Ekonomi:</strong> 4 Senjata, 5 Buku Elemen, 3 Orb, 5 Potion, 1 Upgrade.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Skema Relasional SQL & Black-Box Testing</h3>
+              <ul>
+                <li><strong>4 Tabel SQL:</strong> <code>players</code>, <code>game_saves</code>, <code>player_inventory</code>, dan <code>quest_logs</code> untuk integrasi persistensi relasional.</li>
+                <li><strong>Uji Fungsional (TC-01 s.d. TC-07):</strong> Menu/Fullscreen, Collision & Hazard, Combat/Stamina/i-frame, Shop/NPC, Boss Progression, Save/Load API, dan Cross-Device Web Portal.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: LIVE DEMO & PENUTUP -->
+      <section class="slide">
+        <div class="slide-inner" style="text-align: center;">
+          <span class="eyebrow">09 • Live Demo & Penutup</span>
+          <h1>Saatnya Demonstrasi Game</h1>
+          <p class="subtitle" style="margin: 0 auto 20px;">
+            Seluruh mekanika pertarungan, interaksi NPC Oakhaven Hub, eksplorasi bioma, sistem audio, dan fitur simpan-muat telah aktif di portal publik.
+          </p>
+
+          <a class="cta-link" href="https://teknotama.com/games/play/ashes-of-oakhaven" target="_blank" rel="noopener">
+            ▶ Mainkan Live: teknotama.com/games/play/ashes-of-oakhaven
+          </a>
+
+          <div class="card" style="max-width: 760px; margin: 28px auto 0; text-align: left;">
+            <h3 style="text-align: center;">Terima Kasih — Kelompok 1 (TIF61410)</h3>
+            <p style="text-align: center;">
+              Eyga Dwi Septiano • Immanuel Valentino • Claudya Christania Tjengdra • Radja Arjuna Rithaudin Pua • Muhammad Farrel Haidar • Dylan Alexander Bremen
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="hud-bottom">
+    <div class="scroll-hint">🖱️ Scroll mouse / tombol ← → untuk geser slide • [F] Fullscreen • [Ctrl+P] Export PDF</div>
+    <div class="dots" id="dots"></div>
+    <div class="controls">
+      <button class="btn-ctrl" id="prevBtn">← Prev</button>
+      <span class="slide-counter" id="counter">01 / 10</span>
+      <button class="btn-ctrl" id="nextBtn">Next →</button>
+      <button class="btn-ctrl" id="fsBtn">⛶ Fullscreen</button>
+    </div>
+  </footer>
+
+  <script>
+    const track = document.getElementById('track');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dotsWrap = document.getElementById('dots');
+    const progressBar = document.getElementById('progressBar');
+    const counter = document.getElementById('counter');
+
+    let current = 0;
+    let isLocked = false;
+    const total = slides.length;
+
+    // Build navigation dots
+    slides.forEach((_, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'dot' + (idx === 0 ? ' active' : '');
+      btn.setAttribute('aria-label', `Slide ${idx + 1}`);
+      btn.addEventListener('click', () => goTo(idx));
+      dotsWrap.appendChild(btn);
+    });
+    const dots = Array.from(dotsWrap.querySelectorAll('.dot'));
+
+    function goTo(index) {
+      const next = Math.max(0, Math.min(total - 1, index));
+      if (next === current) return;
+      current = next;
+      track.style.transform = `translateX(-${current * 100}vw)`;
+
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      dots.forEach((d, i) => d.classList.toggle('active', i === current));
+      progressBar.style.width = `${((current + 1) / total) * 100}%`;
+      counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    }
+
+    function step(dir) {
+      if (isLocked) return;
+      isLocked = true;
+      goTo(current + dir);
+      setTimeout(() => { isLocked = false; }, 650);
+    }
+
+    // Vertical scroll wheel -> Horizontal slide transition to the right
+    window.addEventListener('wheel', (e) => {
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(delta) < 22) return;
+      e.preventDefault();
+      step(delta > 0 ? 1 : -1);
+    }, { passive: false });
+
+    // Keyboard navigation
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowRight', 'ArrowDown', 'Space', 'PageDown'].includes(e.code)) {
+        e.preventDefault();
+        step(1);
+      } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.code)) {
+        e.preventDefault();
+        step(-1);
+      } else if (e.code === 'Home') {
+        goTo(0);
+      } else if (e.code === 'End') {
+        goTo(total - 1);
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+
+    // Touch swipe support
+    let touchStartX = 0;
+    window.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; });
+    window.addEventListener('touchend', (e) => {
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 45) step(diff > 0 ? 1 : -1);
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => step(-1));
+    document.getElementById('nextBtn').addEventListener('click', () => step(1));
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+    document.getElementById('fsBtn').addEventListener('click', toggleFullscreen);
+
+    // Subtle floating ash & ember particles
+    const canvas = document.getElementById('ashCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    for (let i = 0; i < 55; i++) {
+      particles.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 2.2 + 0.6,
+        vx: (Math.random() - 0.3) * 0.55,
+        vy: -(Math.random() * 0.65 + 0.2),
+        ember: Math.random() > 0.72,
+        alpha: Math.random() * 0.55 + 0.2
+      });
+    }
+
+    function animateAsh() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
+        if (p.x > canvas.width + 10) p.x = -10;
+        if (p.x < -10) p.x = canvas.width + 10;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.ember
+          ? `rgba(245, 165, 66, ${p.alpha})`
+          : `rgba(200, 190, 210, ${p.alpha * 0.55})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(animateAsh);
+    }
+    animateAsh();
+  </script>
+</body>
+</html>
